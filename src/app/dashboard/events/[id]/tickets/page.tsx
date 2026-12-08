@@ -5,6 +5,7 @@ import { getSessionOrganization } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { TicketManager } from "@/components/TicketManager";
+import { PublishControls } from "@/components/PublishControls";
 
 function toLocalDatetimeInput(dt: Date | null): string {
   if (!dt) return "";
@@ -57,6 +58,12 @@ export default async function EventTicketsPage({
             registration start/end dates.
           </p>
         </div>
+
+        <PublishControls
+          eventId={event.id}
+          slug={event.slug}
+          initialStatus={event.status}
+        />
 
         <TicketManager
           eventId={event.id}
