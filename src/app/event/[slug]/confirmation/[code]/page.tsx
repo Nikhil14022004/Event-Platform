@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { CheckCircle2, Calendar, Clock, MapPin, Ticket, ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { TicketPassCard } from "@/components/TicketPassCard";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,19 @@ export default async function RegistrationConfirmationPage({
     notFound();
   }
 
+  const qrPayload = JSON.stringify({
+    registrationCode: registration.registrationCode,
+    eventSlug: slug,
+    ticket: registration.ticketCategory.name,
+    participant: registration.participantName,
+  });
+
+  const qrDataUrl = await QRCode.toDataURL(qrPayload, {
+    width: 320,
+    margin: 2,
+    color: { dark: "#0f172a", light: "#ffffff" },
+  });
+
   const formattedDate = new Date(registration.event.date).toLocaleDateString("en-IN", {
     weekday: "short",
     day: "numeric",
@@ -49,14 +64,13 @@ export default async function RegistrationConfirmationPage({
           </p>
         </div>
 
-        <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-            Unique Registration ID
-          </p>
-          <p className="mt-1 text-2xl font-mono font-bold text-indigo-900">
-            {registration.registrationCode}
-          </p>
-        </div>
+        <TicketPassCard
+          qrDataUrl={qrDataUrl}
+          registrationCode={registration.registrationCode}
+          participantName={registration.participantName}
+          eventName={registration.event.name}
+          ticketName={registration.ticketCategory.name}
+        />
 
         <div className="border-t border-b border-slate-100 py-4 space-y-2.5 text-sm text-slate-700">
           <p className="font-bold text-base text-slate-900">{registration.event.name}</p>
@@ -80,7 +94,7 @@ export default async function RegistrationConfirmationPage({
           )}
         </div>
 
-        <div className="flex justify-center">
+        <div className="flex justify-center print:hidden">
           <Link
             href={`/event/${slug}`}
             className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
