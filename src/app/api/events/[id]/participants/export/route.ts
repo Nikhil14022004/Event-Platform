@@ -7,11 +7,17 @@ import { createDefaultFormSchema, FormField } from "@/types/event";
 type RouteContext = { params: Promise<{ id: string }> };
 
 function escapeCsvCell(value: unknown): string {
-  const str = Array.isArray(value)
+  let str = Array.isArray(value)
     ? value.join("; ")
     : value === null || value === undefined
       ? ""
       : String(value);
+
+  // Prevent CSV formula injection in Excel / Google Sheets
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

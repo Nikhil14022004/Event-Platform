@@ -8,7 +8,6 @@ const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
   "image/webp",
-  "image/svg+xml",
 ]);
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
@@ -23,7 +22,7 @@ export async function POST(req: NextRequest) {
 
     if (!ALLOWED_TYPES.has(file.type)) {
       return NextResponse.json(
-        { error: "Invalid file type. Allowed: PNG, JPG, WEBP, SVG." },
+        { error: "Invalid file type. Allowed: PNG, JPG, WEBP." },
         { status: 400 }
       );
     }
@@ -39,7 +38,7 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(bytes);
 
     const ext = path.extname(file.name).toLowerCase() || ".png";
-    const safeExt = [".png", ".jpg", ".jpeg", ".webp", ".svg"].includes(ext) ? ext : ".png";
+    const safeExt = [".png", ".jpg", ".jpeg", ".webp"].includes(ext) ? ext : ".png";
     const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${safeExt}`;
 
     const uploadDir = path.join(process.cwd(), "public", "uploads");

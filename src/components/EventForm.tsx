@@ -414,7 +414,7 @@ export function EventForm({ mode, initialData }: EventFormProps) {
               <span>{uploadingField === "banner" ? "Uploading..." : "Upload Banner"}</span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => handleSingleUpload(e, "banner")}
                 className="hidden"
               />
@@ -441,7 +441,7 @@ export function EventForm({ mode, initialData }: EventFormProps) {
               <span>{uploadingField === "logo" ? "Uploading..." : "Upload Logo"}</span>
               <input
                 type="file"
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => handleSingleUpload(e, "logo")}
                 className="hidden"
               />
