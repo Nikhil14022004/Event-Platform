@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+
+  @@index([email])
+}
+
+model Event {
+  id                String      @id @default(cuid())
+  organizationId    String
+  slug              String      @unique
+  name              String
+  description       String
+  category          String
+  date              DateTime
+  startTime         String
+  endTime           String
+  mode              EventMode   @default(OFFLINE)
+  venue             String?
+  organizerDetails  String?
+  contactEmail      String?
+  contactPhone      String?
+  bannerUrl         String?
+  logoUrl           String?
+  galleryUrls       Json?       // String[] for bonus multiple event images
+  promoVideoUrl     String?     // Bonus promotional video link
+
+  // Module 4: Landing page builder config (template, theme, hero, ordered sections)
+  landingPageConfig Json?
+
+  // Module 5: Dynamic registration form builder fields
+  formSchema        Json?
+
+  // Module 6: Registration window & overall cap
+  maxRegistrations  Int?
+  registrationStart DateTime?
+  registrationEnd   DateTime?
+
+  // Module 7 & 10: Publishing & moderation
+  status            EventStatus @default(DRAFT)
+  isTakenDown       Boolean     @default(false)
+  publishedAt       DateTime?
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([organizationId])
+  @@index([slug])
+  @@index([status])
+  @@index([date])
+}
+
+model TicketCategory {
+  id              String   @id @default(cuid())
+  eventId         String
+  name            String
+  description     String?
+  quantity        Int
+  registeredCount Int      @default(0)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([eventId])
+}
+
+model Registration {
+  id               String             @id @default(cuid())
+  registrationCode String             @unique
+  eventId          String
+  ticketCategoryId String
+  participantName  String
+  participantEmail String
+  participantPhone String?
+  formData         Json               // Stores all dynamic form responses
+  status           RegistrationStatus @default(CONFIRMED)
+  createdAt        DateTime           @default(now())
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([eventId])
+  @@index([ticketCategoryId])
+  @@index([participantEmail])
+  @@index([participantName])
+  @@index([createdAt])
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

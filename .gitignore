@@ -1,0 +1,33 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env files (never commit secrets!)
+.env
+.env*.local
+
+# Local uploads & SQLite dev db (if used)
+/public/uploads/*
+!/public/uploads/.gitkeep
+prisma/*.db
+prisma/*.db-journal
