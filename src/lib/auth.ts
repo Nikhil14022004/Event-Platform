@@ -3,17 +3,10 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getJwtSecret } from "@/lib/jwt";
 
 const SESSION_COOKIE_NAME = "event_platform_session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7; // 7 days
-
-function getJwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error("JWT_SECRET environment variable is missing or too short.");
-  }
-  return new TextEncoder().encode(secret);
-}
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);

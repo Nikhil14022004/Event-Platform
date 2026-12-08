@@ -1,6 +1,7 @@
 import React from "react";
 import { Calendar, Clock, MapPin, Globe, Sparkles } from "lucide-react";
 import { LandingPageConfig, LandingSection } from "@/types/event";
+import { formatEventDate } from "@/lib/format";
 
 interface LandingEventMeta {
   name: string;
@@ -114,12 +115,7 @@ export function LandingPageRenderer({
     .filter((s) => s.enabled)
     .sort((a, b) => a.order - b.order);
 
-  const formattedDate = new Date(event.date).toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const formattedDate = formatEventDate(event.date, { weekday: true });
 
   return (
     <div

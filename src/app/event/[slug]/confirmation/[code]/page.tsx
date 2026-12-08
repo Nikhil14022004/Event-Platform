@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 import { CheckCircle2, Calendar, Clock, MapPin, Ticket, ArrowLeft } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { TicketPassCard } from "@/components/TicketPassCard";
+import { formatEventDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -43,12 +44,7 @@ export default async function RegistrationConfirmationPage({
     color: { dark: "#0f172a", light: "#ffffff" },
   });
 
-  const formattedDate = new Date(registration.event.date).toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const formattedDate = formatEventDate(registration.event.date, { weekday: true });
 
   return (
     <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">

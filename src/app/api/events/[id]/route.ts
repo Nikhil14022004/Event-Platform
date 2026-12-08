@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireOrganization } from "@/lib/auth";
+import { requireOwnedEvent } from "@/lib/event-guard";
 import { updateEventSchema } from "@/lib/validators/event";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-async function getOwnedEvent(eventId: string, organizationId: string) {
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
+export async function GET(_req: NextRequest, context: RouteContext) {
+  const { id } = await context.params;
+  const { event, errorResponse } = await requireOwnedEvent(id);
+  if (errorResponse) return errorResponse;
+
+  const fullEvent = await prisma.event.findUnique({
+    where: { id: event.id },
     include: {
       ticketCategories: { orderBy: { sortOrder: "asc" } },
       _count: {
@@ -17,44 +21,13 @@ async function getOwnedEvent(eventId: string, organizationId: string) {
     },
   });
 
-  if (!event) {
-    return {
-      event: null,
-      error: NextResponse.json({ error: "Event not found." }, { status: 404 }),
-    };
-  }
-
-  if (event.organizationId !== organizationId) {
-    return {
-      event: null,
-      error: NextResponse.json(
-        { error: "Forbidden: you do not own this event." },
-        { status: 403 }
-      ),
-    };
-  }
-
-  return { event, error: null };
-}
-
-export async function GET(_req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
-  if (errorResponse) return errorResponse;
-
-  const { id } = await context.params;
-  const { event, error } = await getOwnedEvent(id, organization.id);
-  if (error) return error;
-
-  return NextResponse.json({ event });
+  return NextResponse.json({ event: fullEvent });
 }
 
 export async function PATCH(req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
-  if (errorResponse) return errorResponse;
-
   const { id } = await context.params;
-  const { event, error } = await getOwnedEvent(id, organization.id);
-  if (error || !event) return error!;
+  const { event, errorResponse } = await requireOwnedEvent(id);
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await req.json();
@@ -105,12 +78,9 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(_req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
-  if (errorResponse) return errorResponse;
-
   const { id } = await context.params;
-  const { event, error } = await getOwnedEvent(id, organization.id);
-  if (error || !event) return error!;
+  const { event, errorResponse } = await requireOwnedEvent(id);
+  if (errorResponse) return errorResponse;
 
   await prisma.event.delete({ where: { id: event.id } });
   return NextResponse.json({ message: "Event deleted successfully." });

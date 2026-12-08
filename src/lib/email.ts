@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { formatEventDate } from "@/lib/format";
 
 interface ConfirmationEmailParams {
   to: string;
@@ -46,12 +47,7 @@ export async function sendRegistrationConfirmationEmail(
       });
     }
 
-    const formattedDate = new Date(params.eventDate).toLocaleDateString("en-IN", {
-      weekday: "short",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
+    const formattedDate = formatEventDate(params.eventDate, { weekday: true });
 
     const info = await transporter.sendMail({
       from: process.env.EMAIL_FROM || `"${params.organizationName}" <noreply@eventhub.local>`,

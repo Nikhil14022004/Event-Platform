@@ -1,30 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireOrganization } from "@/lib/auth";
+import { requireOwnedEvent } from "@/lib/event-guard";
 import { updateLandingPagePayloadSchema } from "@/lib/validators/landing";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
-  if (errorResponse) return errorResponse;
-
   const { id } = await context.params;
-  const event = await prisma.event.findUnique({
-    where: { id },
-    select: { id: true, organizationId: true },
-  });
-
-  if (!event) {
-    return NextResponse.json({ error: "Event not found." }, { status: 404 });
-  }
-  if (event.organizationId !== organization.id) {
-    return NextResponse.json(
-      { error: "Forbidden: you do not own this event." },
-      { status: 403 }
-    );
-  }
+  const { event, errorResponse } = await requireOwnedEvent(id);
+  if (errorResponse) return errorResponse;
 
   try {
     const body = await req.json();

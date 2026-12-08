@@ -14,6 +14,7 @@ import {
 import { getSessionOrganization } from "@/lib/auth";
 import { getOrganizationDashboardData } from "@/lib/dashboard";
 import { DashboardHeader } from "@/components/DashboardHeader";
+import { formatEventDate } from "@/lib/format";
 
 const STATUS_BADGE: Record<string, string> = {
   DRAFT: "bg-slate-100 text-slate-700 border-slate-200",
@@ -21,14 +22,6 @@ const STATUS_BADGE: Record<string, string> = {
   CLOSED: "bg-amber-50 text-amber-700 border-amber-200",
   CANCELLED: "bg-red-50 text-red-700 border-red-200",
 };
-
-function formatDate(date: Date | string) {
-  return new Date(date).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export default async function DashboardPage() {
   const organization = await getSessionOrganization();
@@ -143,7 +136,7 @@ export default async function DashboardPage() {
                     <div className="mt-2.5 space-y-1 text-sm text-slate-600">
                       <p className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-slate-400 shrink-0" />
-                        {formatDate(ev.date)} • {ev.startTime} – {ev.endTime}
+                        {formatEventDate(ev.date)} • {ev.startTime} – {ev.endTime}
                       </p>
                       <p className="flex items-center gap-2">
                         {ev.mode === "ONLINE" ? (
@@ -216,7 +209,7 @@ export default async function DashboardPage() {
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">
-                      {formatDate(ev.date)} • {ev._count.registrations} registrations
+                      {formatEventDate(ev.date)} • {ev._count.registrations} registrations
                     </p>
                   </div>
                   <Link
@@ -279,7 +272,7 @@ export default async function DashboardPage() {
                         {reg.registrationCode}
                       </td>
                       <td className="py-3 px-4 text-xs text-slate-500">
-                        {formatDate(reg.createdAt)}
+                        {formatEventDate(reg.createdAt)}
                       </td>
                     </tr>
                   ))}

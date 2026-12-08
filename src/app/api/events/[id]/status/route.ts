@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireOrganization } from "@/lib/auth";
+import { requireOwnedEvent } from "@/lib/event-guard";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -10,21 +10,13 @@ const statusSchema = z.object({
 });
 
 export async function PATCH(req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
+  const { id } = await context.params;
+  const { event, errorResponse } = await requireOwnedEvent(id);
   if (errorResponse) return errorResponse;
 
-  const { id } = await context.params;
-  const event = await prisma.event.findUnique({
-    where: { id },
-    include: { _count: { select: { ticketCategories: true } } },
+  const ticketCount = await prisma.ticketCategory.count({
+    where: { eventId: event.id },
   });
-
-  if (!event) {
-    return NextResponse.json({ error: "Event not found." }, { status: 404 });
-  }
-  if (event.organizationId !== organization.id) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  }
 
   try {
     const body = await req.json();
@@ -35,7 +27,7 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
 
     const nextStatus = parsed.data.status;
 
-    if (nextStatus === "PUBLISHED" && event._count.ticketCategories === 0) {
+    if (nextStatus === "PUBLISHED" && ticketCount === 0) {
       return NextResponse.json(
         { error: "Please add at least one ticket category before publishing." },
         { status: 400 }

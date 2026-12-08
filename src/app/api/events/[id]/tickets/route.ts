@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireOrganization } from "@/lib/auth";
+import { requireOwnedEvent } from "@/lib/event-guard";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -34,48 +34,35 @@ const updateTicketsPayloadSchema = z.object({
 });
 
 export async function GET(_req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
+  const { id } = await context.params;
+  const { event, errorResponse } = await requireOwnedEvent(id);
   if (errorResponse) return errorResponse;
 
-  const { id } = await context.params;
-  const event = await prisma.event.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      organizationId: true,
-      maxRegistrations: true,
-      registrationStart: true,
-      registrationEnd: true,
-      ticketCategories: { orderBy: { sortOrder: "asc" } },
-    },
+  const ticketCategories = await prisma.ticketCategory.findMany({
+    where: { eventId: event.id },
+    orderBy: { sortOrder: "asc" },
   });
 
-  if (!event) {
-    return NextResponse.json({ error: "Event not found." }, { status: 404 });
-  }
-  if (event.organizationId !== organization.id) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  }
-
-  return NextResponse.json({ event });
+  return NextResponse.json({
+    event: {
+      id: event.id,
+      organizationId: event.organizationId,
+      maxRegistrations: event.maxRegistrations,
+      registrationStart: event.registrationStart,
+      registrationEnd: event.registrationEnd,
+      ticketCategories,
+    },
+  });
 }
 
 export async function PUT(req: NextRequest, context: RouteContext) {
-  const { organization, errorResponse } = await requireOrganization();
+  const { id } = await context.params;
+  const { event, errorResponse } = await requireOwnedEvent(id);
   if (errorResponse) return errorResponse;
 
-  const { id } = await context.params;
-  const event = await prisma.event.findUnique({
-    where: { id },
-    include: { ticketCategories: true },
+  const existingCategories = await prisma.ticketCategory.findMany({
+    where: { eventId: event.id },
   });
-
-  if (!event) {
-    return NextResponse.json({ error: "Event not found." }, { status: 404 });
-  }
-  if (event.organizationId !== organization.id) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  }
 
   try {
     const body = await req.json();
@@ -108,13 +95,13 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       );
     }
 
-    const existingMap = new Map(event.ticketCategories.map((c) => [c.id, c]));
+    const existingMap = new Map(existingCategories.map((c) => [c.id, c]));
     const incomingIds = new Set(
       categories.map((c) => c.id).filter((cid): cid is string => Boolean(cid))
     );
 
     // Ensure no category with existing registrations is deleted or reduced below registeredCount
-    for (const existing of event.ticketCategories) {
+    for (const existing of existingCategories) {
       if (!incomingIds.has(existing.id) && existing.registeredCount > 0) {
         return NextResponse.json(
           {
@@ -141,7 +128,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     const updated = await prisma.$transaction(async (tx) => {
       // Delete removed categories
-      const toDeleteIds = event.ticketCategories
+      const toDeleteIds = existingCategories
         .filter((c) => !incomingIds.has(c.id))
         .map((c) => c.id);
 
