@@ -5,6 +5,7 @@ import { getSessionOrganization } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { LandingPageBuilder } from "@/components/LandingPageBuilder";
+import { EventWorkspaceNav } from "@/components/EventWorkspaceNav";
 import { createDefaultLandingPageConfig, LandingPageConfig } from "@/types/event";
 
 export default async function EventLandingBuilderPage({
@@ -57,6 +58,8 @@ export default async function EventLandingBuilderPage({
             preview.
           </p>
         </div>
+
+        <EventWorkspaceNav eventId={event.id} activeTab="landing" />
 
         <LandingPageBuilder
           eventId={event.id}

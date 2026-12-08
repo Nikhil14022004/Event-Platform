@@ -1,10 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Layout, FileText, Ticket, Users, Settings } from "lucide-react";
+import { ArrowLeft, ExternalLink } from "lucide-react";
 import { getSessionOrganization } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { EventForm } from "@/components/EventForm";
+import { EventWorkspaceNav } from "@/components/EventWorkspaceNav";
 
 export default async function ManageEventPage({
   params,
@@ -73,44 +74,7 @@ export default async function ManageEventPage({
           )}
         </div>
 
-        {/* Workspace Navigation Tabs */}
-        <nav className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-          <Link
-            href={`/dashboard/events/${event.id}`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white"
-          >
-            <Settings className="h-4 w-4" />
-            Event Details
-          </Link>
-          <Link
-            href={`/dashboard/events/${event.id}/landing-builder`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <Layout className="h-4 w-4" />
-            Landing Page Builder
-          </Link>
-          <Link
-            href={`/dashboard/events/${event.id}/form-builder`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <FileText className="h-4 w-4" />
-            Registration Form
-          </Link>
-          <Link
-            href={`/dashboard/events/${event.id}/tickets`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <Ticket className="h-4 w-4" />
-            Tickets &amp; Publishing
-          </Link>
-          <Link
-            href={`/dashboard/events/${event.id}/participants`}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            <Users className="h-4 w-4" />
-            Participants
-          </Link>
-        </nav>
+        <EventWorkspaceNav eventId={event.id} activeTab="details" />
 
         <EventForm
           mode="edit"

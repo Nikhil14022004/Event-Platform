@@ -5,6 +5,7 @@ import { getSessionOrganization } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { ParticipantsDashboard } from "@/components/ParticipantsDashboard";
+import { EventWorkspaceNav } from "@/components/EventWorkspaceNav";
 
 export default async function EventParticipantsPage({
   params,
@@ -47,6 +48,8 @@ export default async function EventParticipantsPage({
             export to CSV.
           </p>
         </div>
+
+        <EventWorkspaceNav eventId={event.id} activeTab="participants" />
 
         <ParticipantsDashboard eventId={event.id} />
       </main>

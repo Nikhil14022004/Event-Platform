@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { TicketManager } from "@/components/TicketManager";
 import { PublishControls } from "@/components/PublishControls";
+import { EventWorkspaceNav } from "@/components/EventWorkspaceNav";
 
 function toLocalDatetimeInput(dt: Date | null): string {
   if (!dt) return "";
@@ -58,6 +59,8 @@ export default async function EventTicketsPage({
             registration start/end dates.
           </p>
         </div>
+
+        <EventWorkspaceNav eventId={event.id} activeTab="tickets" />
 
         <PublishControls
           eventId={event.id}

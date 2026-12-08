@@ -5,6 +5,7 @@ import { getSessionOrganization } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { FormBuilder } from "@/components/FormBuilder";
+import { EventWorkspaceNav } from "@/components/EventWorkspaceNav";
 import { createDefaultFormSchema, FormField } from "@/types/event";
 
 export default async function EventFormBuilderPage({
@@ -50,6 +51,8 @@ export default async function EventFormBuilderPage({
             registering.
           </p>
         </div>
+
+        <EventWorkspaceNav eventId={event.id} activeTab="form" />
 
         <FormBuilder eventId={event.id} initialFields={initialFields} />
       </main>
