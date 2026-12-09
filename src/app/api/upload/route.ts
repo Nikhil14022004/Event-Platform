@@ -37,6 +37,19 @@ export async function POST(req: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
+    // Serverless environments (e.g. Vercel) have a read-only filesystem:
+    // fall back to a base64 Data URL so image uploads work out-of-the-box in production.
+    if (process.env.VERCEL) {
+      if (file.size > 2 * 1024 * 1024) {
+        return NextResponse.json(
+          { error: "Image must be under 2 MB in serverless deployment." },
+          { status: 400 }
+        );
+      }
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl }, { status: 201 });
+    }
+
     const ext = path.extname(file.name).toLowerCase() || ".png";
     const safeExt = [".png", ".jpg", ".jpeg", ".webp"].includes(ext) ? ext : ".png";
     const filename = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${safeExt}`;
