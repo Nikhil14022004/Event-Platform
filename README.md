@@ -157,8 +157,3 @@ erDiagram
 - All registrations are free (no payment gateway required).
 - Uploaded images are stored locally in `public/uploads/` (can be swapped to S3/Cloudinary in `src/app/api/upload/route.ts` for serverless multi-instance production).
 - When `SMTP_USER` is not set in `.env`, `nodemailer` falls back to an Ethereal sandbox account so registrations never fail due to missing email credentials.
-
----
-
-## Security & Penetration Testing
-See [SECURITY_TESTING.md](./SECURITY_TESTING.md) for detailed step-by-step penetration testing procedures covering authentication, IDOR/cross-organization isolation, privilege escalation, capacity race conditions, CSV injection, and file upload hardening.
