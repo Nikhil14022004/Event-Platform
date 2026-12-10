@@ -1,5 +1,7 @@
 # EventHub — Event Management & Registration Platform
 
+**Live Deployment:** [https://event-platform-wa5d.vercel.app/](https://event-platform-wa5d.vercel.app/)
+
 A full-stack event management and registration platform where organizations sign up, create events, build custom no-code landing pages, design dynamic registration forms, manage free ticket categories & capacity limits, publish public event links, and manage participants from a dashboard.
 
 ---
